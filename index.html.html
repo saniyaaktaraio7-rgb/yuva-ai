@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b14">
+<title>YUVA AI — Your AI Assistant</title>
+<style>
+:root{--bg:#090b14;--panel:#101421;--panel2:#151b2b;--line:#252d42;--text:#edf1ff;--muted:#929bb4;--accent:#8b7cff;--accent2:#36d6c3;--danger:#ff6b7a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#24204b 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;height:100vh;overflow:hidden}
+button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}.app{height:100vh;display:grid;grid-template-columns:270px 1fr}
+.sidebar{background:rgba(12,15,26,.94);border-right:1px solid var(--line);padding:20px 15px;display:flex;flex-direction:column;gap:18px;min-height:0}
+.brand{display:flex;align-items:center;gap:11px;padding:3px 7px 15px}.logo{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#071016;font-weight:900;font-size:21px;box-shadow:0 8px 30px #7569ff44}.brand-name{font-size:18px;font-weight:800;letter-spacing:.7px}.brand-sub{font-size:11px;color:var(--muted)}
+.new-chat{border:1px solid #48416f;background:linear-gradient(110deg,#262144,#172b35);padding:12px 14px;border-radius:12px;text-align:left;font-weight:650}.new-chat:hover,.icon-btn:hover{border-color:var(--accent);background-color:#22243b}
+.side-label{color:#727e9a;text-transform:uppercase;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:0 9px}.history{overflow:auto;display:flex;flex-direction:column;gap:5px}.history-item{padding:9px 10px;border-radius:9px;color:#b9c2d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:transparent;border:0;text-align:left}.history-item:hover{background:#171d2d}.side-bottom{margin-top:auto;display:grid;gap:9px}.profile{border-top:1px solid var(--line);padding:15px 5px 0;display:flex;align-items:center;gap:10px}.avatar{width:34px;height:34px;border-radius:50%;background:#28264a;color:#c8c1ff;display:grid;place-items:center;font-weight:800}.profile small{display:block;color:var(--muted);font-size:11px}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}.topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;background:#0b0e18aa;backdrop-filter:blur(12px)}.model-pill{border:1px solid var(--line);border-radius:30px;padding:7px 12px;color:#c5cce0;font-size:12px}.top-actions{display:flex;gap:9px}.icon-btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 11px;color:#c8d0e6}
+.chat{flex:1;overflow:auto;padding:32px 18px 20px;scroll-behavior:smooth}.welcome{max-width:800px;margin:8vh auto 0;text-align:center}.orb{margin:0 auto 22px;width:76px;height:76px;border-radius:25px;background:linear-gradient(140deg,#897bff,#3bd7c6);display:grid;place-items:center;color:#071016;font-size:35px;font-weight:900;box-shadow:0 12px 65px #7e73ff44}.welcome h1{font-size:clamp(27px,4vw,42px);line-height:1.15;margin:0 0 12px;letter-spacing:-1.2px}.gradient{background:linear-gradient(90deg,#a99dff,#5ce4d3);background-clip:text;color:transparent}.welcome p{color:var(--muted);max-width:570px;margin:0 auto 27px}.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;max-width:650px;margin:auto;text-align:left}.suggestion{border:1px solid var(--line);background:#111727;border-radius:13px;padding:14px;color:#cbd3e8;text-align:left}.suggestion:hover{border-color:#7168b8;transform:translateY(-1px)}.suggestion b{display:block;font-size:13px;margin-bottom:3px}.suggestion span{font-size:12px;color:var(--muted)}
+.messages{max-width:850px;margin:0 auto;display:flex;flex-direction:column;gap:23px}.message{display:flex;gap:12px;align-items:flex-start}.message.user{flex-direction:row-reverse}.msg-avatar{flex:0 0 34px;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:#29264a;color:#c8c1ff;font-weight:800}.message.user .msg-avatar{background:#183b3b;color:#6ce5d1}.bubble{max-width:min(760px,88%);padding:13px 16px;border:1px solid var(--line);background:#111725;border-radius:4px 15px 15px 15px;overflow-wrap:anywhere}.message.user .bubble{background:#1a2031;border-radius:15px 4px 15px 15px}.bubble p{margin:0 0 10px}.bubble p:last-child{margin-bottom:0}.bubble pre{white-space:pre-wrap;background:#090d17;border:1px solid var(--line);padding:12px;border-radius:9px;overflow:auto}.bubble code{font-family:ui-monospace,monospace;color:#9de9dc}.bubble ul{padding-left:22px}.generated-image{display:block;width:min(100%,560px);max-height:560px;object-fit:contain;border-radius:12px;border:1px solid var(--line);margin-top:10px;background:#090d17}.image-download{display:inline-block;margin-top:8px;color:#a99dff;font-size:12px;text-decoration:none;font-weight:700}.msg-tools{display:flex;gap:7px;margin-top:9px}.tiny{border:0;background:transparent;color:#78839f;font-size:11px;padding:3px 5px}.tiny:hover{color:white}.typing{color:var(--muted);font-size:13px;padding:6px 0}
+.composer-wrap{padding:12px 18px 22px;background:linear-gradient(transparent,#090b14 24%)}.composer{max-width:850px;margin:auto;border:1px solid #343d58;background:#121827;border-radius:17px;padding:10px 11px 8px;box-shadow:0 12px 45px #0005}.composer textarea{width:100%;resize:none;min-height:48px;max-height:180px;background:transparent;border:0;outline:0;color:var(--text);padding:7px 8px}.composer textarea::placeholder{color:#737e99}.composer-foot{display:flex;justify-content:space-between;align-items:center;padding:3px 3px 0 8px}.hint{color:#6f7a94;font-size:11px}.send{border:0;border-radius:11px;background:linear-gradient(135deg,var(--accent),#5e9ef3);color:white;padding:9px 16px;font-weight:750}.send:disabled{opacity:.45;cursor:not-allowed}.image-create{border:1px solid #51477e;background:#211d3a;color:#d7d0ff;border-radius:10px;padding:8px 11px;font-size:12px;font-weight:700}.image-create:hover{border-color:var(--accent);background:#302952}.disclaimer{text-align:center;color:#68728a;font-size:10px;margin-top:9px}
+.overlay{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:18px;z-index:5}.overlay.show{display:grid}.modal{width:min(460px,100%);background:#121827;border:1px solid #343d58;border-radius:18px;padding:22px;box-shadow:0 25px 90px #0009}.modal h2{margin:0 0 5px}.modal p{color:var(--muted);font-size:13px;margin:0 0 17px}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:12px;color:#b8c2da;font-weight:700}.field input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#090e19;color:white;outline:0}.field input:focus{border-color:var(--accent)}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.secondary{border:1px solid var(--line);background:#1a2030;padding:9px 13px;border-radius:10px}.primary{border:0;background:var(--accent);padding:9px 14px;border-radius:10px;color:white;font-weight:700}.notice{font-size:11px;color:#d3b98a;background:#2b2519;padding:10px;border-radius:9px}
+.mobile-menu{display:none}
+@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:4;left:-285px;top:0;bottom:0;width:270px;transition:left .2s;box-shadow:20px 0 60px #0008}.sidebar.open{left:0}.mobile-menu{display:inline-block}.topbar{padding:0 13px;height:62px}.chat{padding:22px 13px}.welcome{margin-top:5vh}.suggestions{grid-template-columns:1fr}.composer-wrap{padding:8px 11px 15px}.hint{display:none}.brand{padding-bottom:5px}}
+
+.news-overlay{position:fixed;inset:0;background:#090b14;z-index:6;display:none;flex-direction:column}
+.news-overlay.show{display:flex}
+.news-head{min-height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px 22px;gap:12px;background:#0d1120}
+.news-head h2{font-size:19px;margin:0}.news-head p{margin:2px 0 0;color:var(--muted);font-size:11px}
+.news-actions{display:flex;gap:8px;align-items:center}.news-btn{border:1px solid var(--line);background:#171e30;border-radius:10px;padding:9px 12px}
+.news-content{width:min(1050px,100%);margin:0 auto;padding:22px;overflow:auto;flex:1}
+.news-tabs{display:flex;gap:8px;overflow:auto;padding-bottom:14px}
+.news-tab{white-space:nowrap;border:1px solid var(--line);background:#111827;color:#bfc9df;border-radius:20px;padding:8px 13px}
+.news-tab.active{background:#292448;border-color:#8175e9;color:white}
+.news-status{font-size:12px;color:var(--muted);margin:3px 0 15px}
+.news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.news-card{border:1px solid var(--line);background:#111827;border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:9px}
+.news-card h3{font-size:15px;line-height:1.4;margin:0;color:#f0f3ff}
+.news-card p{font-size:12px;color:#aab5cc;margin:0;line-height:1.5}
+.news-meta{font-size:10px;color:#7f8ba6;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.news-card a{color:#9eabff;font-size:12px;text-decoration:none;font-weight:700;margin-top:auto}
+.news-card a:hover{text-decoration:underline}
+.news-empty{padding:35px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;grid-column:1/-1}
+@media(max-width:650px){.news-content{padding:15px}.news-grid{grid-template-columns:1fr}.news-head{padding:12px}.news-head h2{font-size:16px}}
+
+
+/* Animated YUVA robot backdrop */
+#yuvaRobotBackdrop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.22}
+.yuva-robot{position:absolute;right:7%;bottom:12%;width:clamp(150px,20vw,250px);height:310px;filter:drop-shadow(0 0 22px #8175ff66);animation:robot-drift var(--drift,7s) ease-in-out infinite}
+.robot-aura{position:absolute;inset:35px 8px 0;border:1px solid #8b7cff55;border-radius:48%;transform:rotate(-12deg);animation:aura-spin 18s linear infinite}
+.robot-antenna{position:absolute;left:50%;top:0;width:4px;height:32px;background:#8b7cff;transform:translateX(-50%);border-radius:5px}
+.robot-antenna:after{content:"";position:absolute;width:12px;height:12px;left:-4px;top:-7px;border-radius:50%;background:#4ce4d0;box-shadow:0 0 15px #4ce4d0;animation:robot-blink 2.8s infinite}
+.robot-head{position:absolute;left:50%;top:28px;width:132px;height:104px;transform:translateX(-50%);border:3px solid #8e86ff;border-radius:35px 35px 29px 29px;background:linear-gradient(145deg,#29345b,#111b31);box-shadow:inset 0 0 20px #8b7cff33;animation:head-tilt 5s ease-in-out infinite}
+.robot-ear{position:absolute;top:35px;width:13px;height:34px;border:2px solid #4ce4d0;background:#1c2946;border-radius:7px}.robot-ear.left{left:-12px}.robot-ear.right{right:-12px}
+.robot-eye{position:absolute;top:36px;width:17px;height:22px;border-radius:50%;background:#60f0df;box-shadow:0 0 14px #60f0df}.robot-eye.left{left:29px}.robot-eye.right{right:29px}
+.robot-mouth{position:absolute;left:50%;bottom:17px;width:34px;height:8px;transform:translateX(-50%);border-bottom:3px solid #a99dff;border-radius:50%}
+.robot-neck{position:absolute;left:50%;top:130px;width:30px;height:17px;transform:translateX(-50%);background:#53618d;border-radius:0 0 8px 8px}
+.robot-body{position:absolute;left:50%;top:143px;width:120px;height:112px;transform:translateX(-50%);border:3px solid #8177e9;border-radius:28px 28px 22px 22px;background:linear-gradient(145deg,#29365c,#121a2d);box-shadow:inset 0 0 22px #6e68d733;animation:body-pulse 3.4s ease-in-out infinite}
+.robot-core{position:absolute;left:50%;top:29px;width:38px;height:38px;transform:translateX(-50%);border-radius:50%;border:3px solid #5ce4d3;background:#183e4b;box-shadow:0 0 18px #36d6c3aa;animation:core-pulse 1.9s ease-in-out infinite}
+.robot-arm{position:absolute;top:158px;width:24px;height:83px;border:3px solid #8177e9;border-radius:15px;background:#202d4d;transform-origin:top center}.robot-arm.left{left:calc(50% - 78px);animation:arm-wave 3.2s ease-in-out infinite}.robot-arm.right{right:calc(50% - 78px);animation:arm-wave 3.8s ease-in-out infinite reverse}
+.robot-hand{position:absolute;bottom:-12px;left:-5px;width:28px;height:24px;border:2px solid #5ce4d3;border-radius:10px;background:#1b3548}
+.robot-leg{position:absolute;top:248px;width:27px;height:55px;border:3px solid #8177e9;border-radius:13px;background:#202d4d}.robot-leg.left{left:calc(50% - 36px)}.robot-leg.right{right:calc(50% - 36px)}
+@keyframes robot-drift{0%,100%{transform:translate(0,0) rotate(-2deg)}35%{transform:translate(-15px,-17px) rotate(2deg)}68%{transform:translate(9px,-7px) rotate(-1deg)}}
+@keyframes aura-spin{to{transform:rotate(348deg)}}@keyframes head-tilt{0%,100%{rotate:0deg}45%{rotate:4deg}70%{rotate:-3deg}}
+@keyframes arm-wave{0%,100%{rotate:0deg}35%{rotate:18deg}60%{rotate:-8deg}}@keyframes body-pulse{50%{filter:brightness(1.25)}}@keyframes core-pulse{50%{transform:translateX(-50%) scale(1.18);opacity:.7}}@keyframes robot-blink{0%,44%,48%,100%{transform:scale(1)}46%{transform:scale(.2)}}
+@media(max-width:760px){.yuva-robot{right:-20px;bottom:17%;transform:scale(.78);transform-origin:bottom right;opacity:.7}#yuvaRobotBackdrop{opacity:.16}}
+
+
+/* YUVA AI premium futuristic UI refresh */
+:root{--bg:#070b16;--panel:#0d1424;--panel2:#111c30;--line:rgba(142,165,211,.16);--text:#f3f6ff;--muted:#8998b6;--accent:#7c8cff;--accent2:#37e0cf;--danger:#ff718b}
+body{background:radial-gradient(ellipse at 52% -18%,rgba(79,104,224,.22),transparent 44%),radial-gradient(ellipse at 100% 75%,rgba(28,197,186,.08),transparent 34%),#070b16;letter-spacing:.05px}
+.app{grid-template-columns:286px minmax(0,1fr);gap:0}
+.sidebar{background:linear-gradient(180deg,rgba(12,19,36,.97),rgba(8,13,26,.97));border-right:1px solid rgba(139,163,220,.14);padding:23px 17px;backdrop-filter:blur(20px)}
+.brand{padding:2px 8px 19px;gap:13px}.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#8b9cff,#38e0d0);box-shadow:0 0 0 5px rgba(124,140,255,.09),0 10px 30px #6378ff44;font-size:23px}
+.brand-name{font-size:19px;letter-spacing:1.3px}.brand-sub{font-size:9px;letter-spacing:1.35px;color:#8190b0}
+.new-chat{border:1px solid rgba(126,147,255,.35);background:linear-gradient(110deg,rgba(93,105,215,.25),rgba(39,190,181,.12));padding:13px 15px;border-radius:13px;box-shadow:inset 0 1px rgba(255,255,255,.06);transition:.2s}.new-chat:hover{transform:translateY(-1px);box-shadow:0 9px 25px #5267d522}
+.side-label{font-size:9px;letter-spacing:1.8px;color:#657595;margin-top:7px}.history-item{border:1px solid transparent;border-radius:11px;padding:10px 11px;color:#aebbd6;transition:.18s}.history-item:hover{background:rgba(105,128,193,.1);border-color:rgba(139,163,220,.12)}
+.profile{border-color:var(--line);padding-top:17px}.avatar{background:linear-gradient(145deg,#34457b,#173f4c);color:#d9e2ff;border:1px solid #7184ce55}
+.topbar{height:76px;padding:0 30px;background:rgba(8,13,26,.72);border-bottom:1px solid var(--line);backdrop-filter:blur(22px)}
+.topbar>div:first-child span{font-size:14px;letter-spacing:.3px}.model-pill{background:rgba(102,122,205,.1);border-color:rgba(135,154,230,.22);padding:8px 13px;color:#cbd5f5;border-radius:30px}
+.icon-btn{border:1px solid var(--line);background:rgba(20,29,49,.8);border-radius:12px;padding:9px 12px;transition:.2s}.icon-btn:hover{border-color:#7588ed;background:rgba(82,96,174,.2);transform:translateY(-1px)}
+.chat{padding:34px 22px 24px;position:relative}.welcome{max-width:850px;margin:6.5vh auto 0;position:relative;z-index:1}.orb{width:86px;height:86px;border-radius:28px;background:radial-gradient(circle at 35% 25%,#e2e6ff,#8b9aff 38%,#35dcca 100%);box-shadow:0 0 0 9px rgba(125,143,255,.07),0 15px 65px rgba(83,112,255,.3);font-size:38px;margin-bottom:26px;animation:welcome-orb 5s ease-in-out infinite}
+@keyframes welcome-orb{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+.welcome h1{font-size:clamp(30px,4.3vw,48px);letter-spacing:-1.8px;font-weight:800}.gradient{background:linear-gradient(95deg,#aeb9ff 5%,#65e7dc 75%);background-clip:text;color:transparent}.welcome p{font-size:14px;line-height:1.8;color:#98a7c5;max-width:590px;margin-bottom:31px}
+.suggestions{max-width:690px;gap:13px}.suggestion{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(20,31,54,.9),rgba(13,22,39,.9));border:1px solid rgba(135,158,220,.17);border-radius:16px;padding:17px 18px;min-height:83px;transition:transform .2s,border-color .2s,background .2s}.suggestion:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent,rgba(117,143,255,.07),transparent);transform:translateX(-100%);transition:.45s}.suggestion:hover{border-color:rgba(125,148,255,.55);transform:translateY(-3px);background:#17243d}.suggestion:hover:before{transform:translateX(100%)}.suggestion b{font-size:13px;color:#e1e8ff;margin-bottom:5px}.suggestion span{font-size:11px;color:#8d9bb9}
+.messages{max-width:900px;gap:25px;position:relative;z-index:1}.message{gap:13px}.msg-avatar{width:37px;height:37px;flex-basis:37px;border-radius:13px;background:linear-gradient(145deg,#3e4c8b,#1c6b70);color:#e4eaff;box-shadow:0 5px 18px #0003}.message.user .msg-avatar{background:linear-gradient(145deg,#176b68,#234b68);color:#c9fff3}.bubble{background:rgba(16,26,45,.92);border:1px solid rgba(135,158,220,.17);border-radius:5px 17px 17px 17px;padding:14px 17px;box-shadow:0 9px 28px rgba(0,0,0,.12);line-height:1.7}.message.user .bubble{background:linear-gradient(145deg,rgba(32,48,75,.96),rgba(23,38,59,.96));border-color:rgba(99,205,196,.19);border-radius:17px 5px 17px 17px}.bubble pre{background:#080e1b;border-color:#293753}.bubble code{color:#82eadc}.tiny{padding:5px 7px;border-radius:7px}.tiny:hover{background:#1d2942;color:#dce5ff}
+.composer-wrap{padding:12px 20px 23px;background:linear-gradient(transparent,rgba(7,11,22,.98) 30%);position:relative;z-index:2}.composer{max-width:900px;border:1px solid rgba(133,157,224,.28);background:rgba(14,23,41,.96);border-radius:19px;padding:11px 12px 9px;box-shadow:0 16px 55px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.04);transition:border-color .2s,box-shadow .2s}.composer:focus-within{border-color:rgba(120,144,255,.65);box-shadow:0 0 0 4px rgba(113,132,255,.08),0 18px 55px #0005}.composer textarea{font-size:14px;padding:9px 10px;line-height:1.6}.composer textarea::placeholder{color:#71809f}.send{border-radius:12px;background:linear-gradient(130deg,#788cff,#4d9fe9 65%,#35cbbd);box-shadow:0 6px 20px rgba(82,123,255,.22);padding:10px 18px;transition:.2s}.send:hover{transform:translateY(-1px);filter:brightness(1.08)}.image-create{border-radius:11px;background:rgba(111,93,197,.17);border-color:rgba(147,127,255,.35)}.disclaimer{color:#65728f;margin-top:11px}
+.overlay{backdrop-filter:blur(9px)}.modal{background:linear-gradient(145deg,#141f35,#0c1425);border-color:rgba(143,164,225,.24);border-radius:20px}.field input{background:#080f1d;border-color:#293754}.primary{background:linear-gradient(130deg,#788cff,#4d9fe9);border-radius:11px}
+#yuvaRobotBackdrop{opacity:.18;mask-image:linear-gradient(90deg,transparent 4%,#000 35%,#000 100%)}.yuva-robot{right:5%;bottom:10%;filter:drop-shadow(0 0 28px #7485ff55)}
+.news-overlay{background:#070b16}.news-head{background:rgba(11,18,33,.96);border-color:var(--line)}.news-card{background:linear-gradient(145deg,#142039,#0d1729);border-color:rgba(135,158,220,.17);border-radius:16px}.news-tab{background:#111c30;border-color:var(--line)}.news-tab.active{background:#2b315f;border-color:#858fff}
+@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{background:rgba(9,15,29,.99)}.topbar{height:66px;padding:0 12px}.top-actions{gap:6px}.model-pill{font-size:10px;padding:7px 9px}.icon-btn{padding:8px 9px}.chat{padding:23px 13px}.welcome{margin-top:5vh}.welcome h1{font-size:32px;letter-spacing:-1px}.orb{width:72px;height:72px;border-radius:23px}.suggestions{grid-template-columns:1fr}.suggestion{min-height:72px}.composer-wrap{padding:8px 11px 15px}.yuva-robot{right:-20px;bottom:17%;opacity:.55}#yuvaRobotBackdrop{opacity:.13}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div id="yuvaRobotBackdrop" aria-hidden="true">
+ <div class="yuva-robot" id="yuvaRobot">
+  <div class="robot-aura"></div><div class="robot-antenna"></div>
+  <div class="robot-head"><i class="robot-ear left"></i><i class="robot-ear right"></i><i class="robot-eye left"></i><i class="robot-eye right"></i><i class="robot-mouth"></i></div>
+  <div class="robot-neck"></div><div class="robot-body"><div class="robot-core"></div></div>
+  <div class="robot-arm left"><div class="robot-hand"></div></div><div class="robot-arm right"><div class="robot-hand"></div></div>
+  <div class="robot-leg left"></div><div class="robot-leg right"></div>
+ </div>
+</div>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="logo">Y</div><div><div class="brand-name">YUVA AI</div><div class="brand-sub">INTELLIGENCE, MADE SIMPLE</div></div></div>
+  <button class="new-chat" id="newChat">＋ &nbsp; New chat</button>
+  <button class="history-item" id="liveNewsBtn">◉ &nbsp; Live News</button>
+  <div class="side-label">Recent chats</div><div class="history" id="history"></div>
+  <div class="side-bottom">
+    <button class="history-item" id="settingsBtn">⚙ &nbsp; Settings & API key</button>
+    <div class="profile"><div class="avatar">Y</div><div><b>YUVA AI</b><small>Powered by Google Gemini</small></div></div>
+  </div>
+</aside>
+<main class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:11px"><button class="icon-btn mobile-menu" id="menuBtn">☰</button><span style="font-weight:750">YUVA AI <span style="color:#7f89a4;font-weight:400">/ Chat</span></span></div>
+    <div class="top-actions"><span class="model-pill">✦ Gemini 3.5 Flash</span><button class="icon-btn" id="autoSpeakBtn" title="Automatically read every AI reply">🔇 Auto voice: Off</button><button class="icon-btn" id="topSettings" title="Settings">⚙</button></div>
+  </header>
+  <section class="chat" id="chat">
+    <div class="welcome" id="welcome">
+      <div class="orb">✦</div><h1>Meet your new <span class="gradient">AI companion.</span></h1>
+      <p>Ask questions, explore ideas, write code, learn something new, or turn your thoughts into a plan. What shall we create today?</p>
+      <div class="suggestions">
+        <button class="suggestion" data-prompt="Explain artificial intelligence in simple words."><b>✧ Learn something</b><span>Explain a complex topic simply</span></button>
+        <button class="suggestion" data-prompt="Give me 5 creative website ideas I can build."><b>◈ Explore ideas</b><span>Find inspiration for your next project</span></button>
+        <button class="suggestion" data-prompt="Create a modern responsive landing page in HTML and CSS."><b>⌘ Build with code</b><span>Make a website or solve a coding problem</span></button>
+        <button class="suggestion" data-prompt="Help me make a simple study plan for this week."><b>▤ Get organized</b><span>Make a practical plan for your goals</span></button>
+      </div>
+    </div>
+    <div class="messages" id="messages"></div>
+  </section>
+  <div class="composer-wrap">
+    <div class="composer"><textarea id="prompt" rows="1" placeholder="Message YUVA AI..."></textarea><div class="composer-foot"><div style="display:flex;align-items:center;gap:9px"><span class="hint">Enter to send · Shift + Enter for a new line</span><button class="image-create" id="createImageBtn" type="button">🎨 Create image</button></div><button class="send" id="sendBtn">Send&nbsp; ↑</button></div></div>
+    <div class="disclaimer">YUVA AI can make mistakes. Check important information.</div>
+  </div>
+</main>
+</div>
+
+<div class="news-overlay" id="newsOverlay">
+ <header class="news-head">
+  <div><h2>◉ YUVA Live News</h2><p>Headlines from Google News RSS · Refresh for updates</p></div>
+  <div class="news-actions"><button class="news-btn" id="refreshNews">↻ Refresh</button><button class="news-btn" id="closeNews">✕ Close</button></div>
+ </header>
+ <main class="news-content">
+  <div class="news-tabs" id="newsTabs">
+   <button class="news-tab active" data-topic="India">🇮🇳 India</button>
+   <button class="news-tab" data-topic="World">🌍 World</button>
+   <button class="news-tab" data-topic="Technology">💻 Technology</button>
+   <button class="news-tab" data-topic="Business">📈 Business</button>
+   <button class="news-tab" data-topic="Sports">🏏 Sports</button>
+   <button class="news-tab" data-topic="Science">🔬 Science</button>
+  </div>
+  <div class="news-status" id="newsStatus">Loading latest headlines…</div>
+  <section class="news-grid" id="newsGrid"><div class="news-empty">Fetching headlines…</div></section>
+  <p class="disclaimer">News headlines are provided by external publishers. Check the linked article for full context and updates.</p>
+ </main>
+</div>
+
+<div class="overlay" id="imageOverlay">
+ <div class="modal">
+  <h2>🎨 YUVA AI Image Generator</h2>
+  <p>Apne image ka idea likho. Example: "A futuristic Indian city at sunset, cinematic digital art".</p>
+  <div class="field"><label for="imagePrompt">Image description</label><textarea id="imagePrompt" rows="4" placeholder="Describe the image you want to create..." style="width:100%;resize:vertical;padding:12px;border-radius:10px;border:1px solid var(--line);background:#090e19;color:white;outline:0"></textarea></div>
+  <div class="notice">Image generation ek external image service se hoti hai. Prompt aur request us service ko bheje jayenge. Results aur availability service par depend karte hain.</div>
+  <div class="modal-actions"><button class="secondary" id="cancelImage">Cancel</button><button class="primary" id="generateImage">Generate image</button></div>
+ </div>
+</div>
+<div class="overlay" id="settingsOverlay">
+ <div class="modal">
+  <h2>⚙ AI Settings</h2><p>Connect your Google Gemini API key to start chatting.</p>
+  <div class="field"><label for="apiKey">Gemini API key</label><input id="apiKey" type="password" placeholder="Paste your API key here" autocomplete="off"></div>
+  <div class="field"><label for="model">Model ID</label><input id="model" value="gemini-3.5-flash" spellcheck="false"></div>
+  <div class="notice">Your key is saved only in this browser's local storage and is sent to Google's Gemini API when you chat. Do not use this setup for a public website or share your key.</div>
+  <div class="modal-actions"><button class="secondary" id="closeSettings">Cancel</button><button class="primary" id="saveSettings">Save settings</button></div>
+ </div>
+</div>
+
+<style>
+#yuvaShutdownOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at center,#17244a 0%,#080b14 65%);color:#f4f7ff;text-align:center;padding:24px}
+#yuvaShutdownOverlay.show{display:flex}
+.shutdown-panel{width:min(440px,100%);padding:34px 26px;border:1px solid rgba(139,160,255,.28);border-radius:22px;background:rgba(14,21,40,.92);box-shadow:0 24px 90px #0009}
+.shutdown-ring{width:82px;height:82px;border:4px solid #29375b;border-top-color:#9b8cff;border-radius:50%;margin:0 auto 22px;animation:yuvaSpin 1s linear infinite}
+@keyframes yuvaSpin{to{transform:rotate(360deg)}}
+.shutdown-panel h2{margin:0 0 10px;font-size:24px}.shutdown-panel p{color:#aeb9d2;line-height:1.6;margin:8px 0 18px}.shutdown-count{font-size:38px;font-weight:800;color:#b7a7ff;font-variant-numeric:tabular-nums}
+#yuvaEnableBtn{border:0;border-radius:12px;padding:13px 22px;background:linear-gradient(100deg,#7565ff,#348de8);color:white;font-weight:750;cursor:pointer;font-size:15px}
+body.yuva-disabled .composer,body.yuva-disabled #createImageBtn{opacity:.35;pointer-events:none}
+</style>
+<div id="yuvaShutdownOverlay" role="dialog" aria-modal="true" aria-labelledby="yuvaShutdownTitle">
+ <div class="shutdown-panel">
+  <div class="shutdown-ring" id="yuvaShutdownRing"></div>
+  <h2 id="yuvaShutdownTitle">YUVA AI is disabled</h2>
+  <p id="yuvaShutdownMessage">System shutdown complete. AI responses are paused.</p>
+  <div class="shutdown-count" id="yuvaShutdownCount" style="display:none">10</div>
+  <button id="yuvaEnableBtn" type="button">Enable YUVA AI</button>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+// Give the background robot slightly different motion timing on each page load.
+(function animateRobotRandomly(){
+ const robot=document.getElementById("yuvaRobot");if(!robot)return;
+ const vary=()=>{robot.style.setProperty("--drift",(5+Math.random()*5).toFixed(1)+"s");};
+ vary();setInterval(vary,6500);
+})();
+
+const API_URL="https://generativelanguage.googleapis.com/v1beta/models/";
+let apiKey=localStorage.getItem("yuva_gemini_key")||"";
+let model=localStorage.getItem("yuva_gemini_model")||"gemini-3.5-flash";
+let chats=JSON.parse(localStorage.getItem("yuva_chats")||"[]");
+let current=[];
+let busy=false;
+let autoSpeak=localStorage.getItem("yuva_auto_speak")==="true";
+
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function formatText(text){
+ let safe=escapeHTML(text);
+ safe=safe.replace(/```([\w-]*)\n?([\s\S]*?)```/g,(_,lang,code)=>'<pre><code>'+code.trim()+'</code></pre>');
+ safe=safe.replace(/`([^`]+)`/g,'<code>$1</code>');
+ safe=safe.replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/\*(.*?)\*/g,'<i>$1</i>');
+ safe=safe.replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>');
+ safe=safe.replace(/^\s*[-•] (.*)$/gm,'<li>$1</li>');
+ safe=safe.replace(/(<li>.*<\/li>\n?)+/g,m=>'<ul>'+m+'</ul>');
+ return safe.split(/\n{2,}/).map(part=>part.startsWith("<pre>")||part.startsWith("<h")||part.startsWith("<ul>")?part:'<p>'+part.replace(/\n/g,'<br>')+'</p>').join('');
+}
+function saveChats(){localStorage.setItem("yuva_chats",JSON.stringify(chats.slice(-25)));}
+function saveCurrent(){
+ if(!current.length)return;
+ const title=(current.find(m=>m.role==="user")?.text||"New chat").slice(0,42);
+ const existing=chats.findIndex(c=>c.id===activeId);
+ const item={id:activeId,title,messages:current};
+ if(existing>=0)chats[existing]=item;else chats.unshift(item);
+ saveChats();renderHistory();
+}
+let activeId=Date.now().toString();
+function renderHistory(){
+ $("history").innerHTML="";
+ chats.forEach(c=>{const b=document.createElement("button");b.className="history-item";b.textContent="◷  "+c.title;b.onclick=()=>loadChat(c.id);$("history").appendChild(b);});
+}
+function loadChat(id){
+ const c=chats.find(x=>x.id===id);if(!c)return;
+ activeId=c.id;current=JSON.parse(JSON.stringify(c.messages));renderMessages();$("sidebar").classList.remove("open");
+}
+function newChat(){saveCurrent();current=[];activeId=Date.now().toString();renderMessages();$("prompt").focus();}
+let activeUtterance=null;
+if("speechSynthesis" in window){
+  // Some browsers load installed voices after the page has initialized.
+  window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();
+}
+function speakText(text,button){
+  if(!("speechSynthesis" in window)){alert("Text-to-Speech is not supported in this browser.");return;}
+  window.speechSynthesis.cancel();
+  document.querySelectorAll(".tiny.speaking").forEach(b=>{b.classList.remove("speaking");b.textContent="🔊 Speak";});
+  const clean=text.replace(/```[\s\S]*?```/g," Code block omitted. ")
+    .replace(/`([^`]+)`/g,"$1").replace(/[#*_>]/g,"")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g,"$1");
+  activeUtterance=new SpeechSynthesisUtterance(clean);
+  activeUtterance.lang="hi-IN";
+  activeUtterance.rate=0.88;
+  activeUtterance.pitch=1;
+  activeUtterance.volume=1;
+  const hindiVoices=window.speechSynthesis.getVoices();
+  const hindiVoice=hindiVoices.find(v=>/^hi(-|_)/i.test(v.lang))
+    ||hindiVoices.find(v=>/hindi/i.test(v.name));
+  if(hindiVoice) activeUtterance.voice=hindiVoice;
+  activeUtterance.onstart=()=>{button.classList.add("speaking");button.textContent="⏹ Stop";};
+  activeUtterance.onend=()=>{button.classList.remove("speaking");button.textContent="🔊 Speak";button.onclick=()=>speakText(text,button);};
+  activeUtterance.onerror=()=>{button.classList.remove("speaking");button.textContent="🔊 Speak";button.onclick=()=>speakText(text,button);};
+  button.onclick=()=>{window.speechSynthesis.cancel();button.classList.remove("speaking");button.textContent="🔊 Speak";button.onclick=()=>speakText(text,button);};
+  window.speechSynthesis.speak(activeUtterance);
+}
+function renderMessages(){
+ $("welcome").style.display=current.length?"none":"block";
+ $("messages").innerHTML="";
+ current.forEach((m,i)=>{
+  const wrap=document.createElement("div");wrap.className="message "+(m.role==="user"?"user":"");
+  const av=document.createElement("div");av.className="msg-avatar";av.textContent=m.role==="user"?"U":"✦";
+  const body=document.createElement("div");body.className="bubble";body.innerHTML=formatText(m.text);
+  if(m.imageUrl){
+   const img=document.createElement("img");img.className="generated-image";img.alt="AI generated image";img.loading="lazy";img.src=m.imageUrl;
+   const link=document.createElement("a");link.className="image-download";link.href=m.imageUrl;link.target="_blank";link.rel="noopener noreferrer";link.download="yuva-ai-image.png";link.textContent="Open / save image ↗";
+   body.append(img,link);
+  }
+  if(m.role==="model" && !m.imageUrl){
+   const tools=document.createElement("div");tools.className="msg-tools";
+   const copy=document.createElement("button");copy.className="tiny";copy.textContent="▢ Copy";copy.onclick=()=>navigator.clipboard?.writeText(m.text);
+   const speak=document.createElement("button");speak.className="tiny";speak.textContent="🔊 Speak";
+   speak.onclick=()=>speakText(m.text,speak);
+   tools.append(copy,speak);body.appendChild(tools);
+  }
+  wrap.append(av,body);$("messages").appendChild(wrap);
+ });
+ $("chat").scrollTop=$("chat").scrollHeight;
+}
+function showTyping(){
+ const t=document.createElement("div");t.id="typing";t.className="typing";t.textContent="YUVA AI is thinking…";$("messages").appendChild(t);$("chat").scrollTop=$("chat").scrollHeight;
+}
+let yuvaDisabled=localStorage.getItem("yuva_ai_disabled")==="true";
+let yuvaShutdownTimer=null;
+function isShutdownCommand(text){
+ return /\b(shut\s*down|shutdown|turn\s*off|power\s*off|disable)\b/i.test(text) || /(system|ai|yuva).{0,24}(off|band|shutdown|shut.?down|disable)|(off|band).{0,24}(system|ai|yuva)/i.test(text) || /tumhara\s+(system|ai).{0,20}(off|band|shutdown)/i.test(text);
+}
+function showYuvaDisabled(){
+ yuvaDisabled=true;localStorage.setItem("yuva_ai_disabled","true");
+ document.body.classList.add("yuva-disabled");
+ $("yuvaShutdownOverlay").classList.add("show");
+ $("yuvaShutdownRing").style.display="none";$("yuvaShutdownCount").style.display="none";
+ $("yuvaShutdownTitle").textContent="YUVA AI is disabled";
+ $("yuvaShutdownMessage").textContent="System shutdown complete. AI responses are paused.";
+ $("yuvaEnableBtn").style.display="inline-block";
+}
+function speakShutdownMessage(){
+ if(!("speechSynthesis" in window)) return;
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance("OK, main apna system shut down kar raha hoon.");
+ utterance.lang="hi-IN";utterance.rate=0.88;utterance.pitch=1;utterance.volume=1;
+ const voices=window.speechSynthesis.getVoices();
+ const voice=voices.find(v=>/^hi(-|_)/i.test(v.lang))||voices.find(v=>/hindi/i.test(v.name));
+ if(voice) utterance.voice=voice;
+ window.speechSynthesis.speak(utterance);
+}
+function runYuvaShutdown(){
+ // Pehle chat mein shutdown message ko 2.5 seconds tak dikhne do,
+ // uske baad loading/countdown screen open hogi.
+ setTimeout(()=>{
+  $("yuvaShutdownOverlay").classList.add("show");
+  $("yuvaShutdownRing").style.display="block";$("yuvaShutdownCount").style.display="block";
+  $("yuvaEnableBtn").style.display="none";
+  $("yuvaShutdownTitle").textContent="Shutting down YUVA AI…";
+  $("yuvaShutdownMessage").textContent="Please wait while the demo system powers down.";
+  let seconds=10;$("yuvaShutdownCount").textContent=seconds;
+  yuvaShutdownTimer=setInterval(()=>{
+   seconds--;$("yuvaShutdownCount").textContent=seconds;
+   if(seconds<=0){clearInterval(yuvaShutdownTimer);showYuvaDisabled();}
+  },1000);
+ },2500);
+}
+function enableYuvaAI(){
+ yuvaDisabled=false;localStorage.removeItem("yuva_ai_disabled");
+ document.body.classList.remove("yuva-disabled");$("yuvaShutdownOverlay").classList.remove("show");
+ $("prompt").focus();
+}
+$("yuvaEnableBtn").addEventListener("click",enableYuvaAI);
+async function sendMessage(text){
+ text=text.trim();if(!text||busy||yuvaDisabled)return;
+ if(isShutdownCommand(text)){
+  current.push({role:"user",text});
+  current.push({role:"model",text:"OK, main apna system shut down kar raha hoon. Thodi der mein shutdown loading screen aayegi."});
+  renderMessages();$("prompt").value="";autoResize();saveCurrent();speakShutdownMessage();runYuvaShutdown();return;
+ }
+ if(!apiKey){openSettings();return;}
+ current.push({role:"user",text});renderMessages();$("prompt").value="";autoResize();busy=true;$("sendBtn").disabled=true;showTyping();
+ try{
+  let liveNewsContext = "";
+  const latestUserMessage = [...current].reverse().find(m=>m.role==="user");
+  if(latestUserMessage && isNewsRequest(latestUserMessage.text)){
+    try{
+      liveNewsContext = await fetchNewsContext(latestUserMessage.text);
+    }catch(newsError){
+      liveNewsContext = "Live news lookup failed in this browser session. Be transparent that headlines could not be fetched right now; do not pretend to have searched.";
+    }
+  }
+  const contents=current.filter(m=>!m.imageUrl).map(m=>{
+    let messageText=m.text;
+    if(m===latestUserMessage && liveNewsContext){
+      messageText += "\n\n[LIVE NEWS RESULTS — retrieved just now from Google News RSS. Use these results to answer the user's question. Mention publication times and include source links. Do not say you lack browsing access when results are provided. If the lookup failed, say so clearly.]\n" + liveNewsContext;
+    }
+    return {role:m.role,parts:[{text:messageText}]};
+  });
+  const response=await fetch(API_URL+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(apiKey),{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    systemInstruction:{parts:[{text:"You are YUVA AI, a helpful, friendly, honest AI assistant. Answer clearly and naturally. When the user asks for latest, live, breaking, or today's news, use any [LIVE NEWS RESULTS] included in the latest message. Summarize the supplied headlines, identify sources and publication times, and include the article links. Never claim you cannot access live news if live results are supplied. If the live lookup failed or no results are supplied, clearly say that current headlines could not be fetched; never invent news. If the user asks who created or made you, reply: MOSTAFIZUR RAHMAN. Do not claim this person created Google's Gemini model; YUVA AI is a custom chat app powered by Google's Gemini API."}]},
+    contents,
+    generationConfig:{temperature:0.7,topP:0.95,maxOutputTokens:8192}
+   })
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error?.message||"API request failed ("+response.status+"). Check your API key and model ID.");
+  const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("").trim();
+  if(!answer)throw new Error("The AI returned an empty response. Try again.");
+  current.push({role:"model",text:answer});
+ }catch(err){current.push({role:"model",text:"Sorry, I couldn't get a response.\n\n**Error:** "+err.message});}
+ finally{
+  $("typing")?.remove();busy=false;$("sendBtn").disabled=false;renderMessages();saveCurrent();
+  if(autoSpeak){
+    const last=[...document.querySelectorAll(".message:not(.user) .msg-tools button")].pop();
+    const answer=[...current].reverse().find(m=>m.role==="model");
+    if(last && answer) speakText(answer.text,last);
+  }
+}
+}
+function openImageGenerator(){
+  $("imagePrompt").value="";
+  $("imageOverlay").classList.add("show");
+  setTimeout(()=>$ ("imagePrompt").focus(),50);
+}
+async function generateImage(){
+  const prompt=$("imagePrompt").value.trim();
+  if(!prompt){alert("Pehle image ka description likho.");return;}
+  const button=$("generateImage");button.disabled=true;button.textContent="Generating…";
+  $("imageOverlay").classList.remove("show");
+  current.push({role:"user",text:"🎨 Create an image: "+prompt});
+  renderMessages();showTyping();
+  try{
+    const imageUrl="https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width=1024&height=1024&nologo=true&safe=true";
+    const img=new Image();img.referrerPolicy="no-referrer";
+    await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("Image service timed out. Please try again.")),90000);img.onload=()=>{clearTimeout(timer);resolve();};img.onerror=()=>{clearTimeout(timer);reject(new Error("Image service unavailable. Please try again later."));};img.src=imageUrl;});
+    current.push({role:"model",text:"Your image is ready! ✨",imageUrl});
+  }catch(err){current.push({role:"model",text:"Image generate nahi ho payi. "+err.message});}
+  finally{$("typing")?.remove();button.disabled=false;button.textContent="Generate image";renderMessages();saveCurrent();}
+}
+$("createImageBtn").onclick=openImageGenerator;
+$("cancelImage").onclick=()=>$ ("imageOverlay").classList.remove("show");
+$("generateImage").onclick=generateImage;
+$("imageOverlay").addEventListener("click",e=>{if(e.target===$("imageOverlay"))$("imageOverlay").classList.remove("show");});
+$("imagePrompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();generateImage();}});
+
+function openSettings(){$("apiKey").value=apiKey;$("model").value=model;$("settingsOverlay").classList.add("show");}
+function updateAutoSpeakButton(){
+  const b=$("autoSpeakBtn");
+  if(!b)return;
+  b.textContent=autoSpeak?"🔊 Auto voice: On":"🔇 Auto voice: Off";
+  b.style.borderColor=autoSpeak?"var(--accent2)":"";
+}
+$("autoSpeakBtn").onclick=()=>{
+  autoSpeak=!autoSpeak;
+  localStorage.setItem("yuva_auto_speak",String(autoSpeak));
+  updateAutoSpeakButton();
+  if(autoSpeak){
+    const last=[...current].reverse().find(m=>m.role==="model");
+    if(last){
+      const buttons=[...document.querySelectorAll(".message:not(.user) .msg-tools button")];
+      const speakButton=buttons[buttons.length-1];
+      if(speakButton && speakButton.textContent.includes("Speak")) speakText(last.text,speakButton);
+    }
+  }else if("speechSynthesis" in window){
+    window.speechSynthesis.cancel();
+  }
+};
+function autoResize(){const t=$("prompt");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,180)+"px";}
+$("sendBtn").onclick=()=>sendMessage($("prompt").value);
+$("prompt").addEventListener("input",autoResize);
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage($("prompt").value);}});
+$("newChat").onclick=newChat;
+$("settingsBtn").onclick=$("topSettings").onclick=openSettings;
+$("closeSettings").onclick=()=>$("settingsOverlay").classList.remove("show");
+$("saveSettings").onclick=()=>{
+ const key=$("apiKey").value.trim(),chosen=$("model").value.trim();
+ if(!key){alert("Please enter your Gemini API key.");return;}
+ if(!chosen){alert("Please enter a model ID.");return;}
+ apiKey=key;model=chosen;localStorage.setItem("yuva_gemini_key",apiKey);localStorage.setItem("yuva_gemini_model",model);
+ $("settingsOverlay").classList.remove("show");document.querySelector(".model-pill").textContent="✦ "+model;
+};
+$("settingsOverlay").addEventListener("click",e=>{if(e.target===$("settingsOverlay"))$("settingsOverlay").classList.remove("show");});
+$("menuBtn").onclick=()=>$("sidebar").classList.toggle("open");
+document.querySelectorAll(".suggestion").forEach(b=>b.onclick=()=>sendMessage(b.dataset.prompt));
+
+
+// Fetch live headlines for news questions asked directly in chat.
+function isNewsRequest(text){
+  return /\b(news|headlines?|latest|live|breaking|today'?s|current affairs|taaza|khabar|खबर|ताज़ा|आज की)\b/i.test(text);
+}
+async function fetchNewsContext(userQuestion){
+  const q = (userQuestion || "").trim();
+  const searchQuery = q.length > 100 ? q.slice(0,100) : q;
+  const rss = "https://news.google.com/rss/search?q=" + encodeURIComponent(searchQuery + " when:1d") + "&hl=en-IN&gl=IN&ceid=IN:en";
+  const endpoint = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rss);
+  const response = await fetch(endpoint);
+  if(!response.ok) throw new Error("Live news service unavailable");
+  const data = await response.json();
+  if(data.status !== "ok" || !Array.isArray(data.items)) throw new Error("Could not read live headlines");
+  return data.items.slice(0,8).map((item,i)=>{
+    const clean = stripNewsHTML(item.description || item.content || "").slice(0,500);
+    return `${i+1}. ${stripNewsHTML(item.title)}\nSource: ${item.author || item.source || "Google News"}\nPublished: ${item.pubDate || "Date unavailable"}\nSummary: ${clean}\nLink: ${item.link || ""}`;
+  }).join("\n\n");
+}
+
+// Live News: public Google News RSS feed via RSS2JSON. No news API key required.
+let activeNewsTopic = "India";
+const newsFeeds = {
+  India: "India when:1d",
+  World: "world when:1d",
+  Technology: "technology when:1d",
+  Business: "business when:1d",
+  Sports: "sports when:1d",
+  Science: "science when:1d"
+};
+function openNews(){
+  $("newsOverlay").classList.add("show");
+  loadNews(activeNewsTopic);
+}
+function closeNews(){ $("newsOverlay").classList.remove("show"); }
+function safeNewsDate(value){
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "Recently" : d.toLocaleString();
+}
+function stripNewsHTML(value){
+  const node = document.createElement("div");
+  node.innerHTML = value || "";
+  return (node.textContent || node.innerText || "").trim();
+}
+async function loadNews(topic){
+  activeNewsTopic = topic || activeNewsTopic;
+  $("newsStatus").textContent = "Loading latest " + activeNewsTopic.toLowerCase() + " headlines…";
+  $("newsGrid").innerHTML = '<div class="news-empty">Fetching headlines…</div>';
+  document.querySelectorAll(".news-tab").forEach(b=>b.classList.toggle("active",b.dataset.topic===activeNewsTopic));
+  const query = encodeURIComponent(newsFeeds[activeNewsTopic] || "India news");
+  const rss = "https://news.google.com/rss/search?q=" + query + "&hl=en-IN&gl=IN&ceid=IN:en";
+  const endpoint = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rss);
+  try{
+    const response = await fetch(endpoint);
+    if(!response.ok) throw new Error("News service returned " + response.status);
+    const data = await response.json();
+    if(data.status !== "ok" || !Array.isArray(data.items)) throw new Error(data.message || "Could not read news feed");
+    const items = data.items.slice(0,20);
+    $("newsStatus").textContent = items.length
+      ? "Showing " + items.length + " recent " + activeNewsTopic.toLowerCase() + " headlines · Updated " + new Date().toLocaleTimeString()
+      : "No headlines found. Try refreshing.";
+    $("newsGrid").innerHTML = "";
+    if(!items.length){
+      $("newsGrid").innerHTML = '<div class="news-empty">No headlines found for this category right now.</div>';
+      return;
+    }
+    items.forEach(item=>{
+      const card = document.createElement("article");
+      card.className = "news-card";
+      const title = document.createElement("h3");
+      title.textContent = stripNewsHTML(item.title) || "Untitled headline";
+      const desc = document.createElement("p");
+      const summary = stripNewsHTML(item.description || item.content || "");
+      desc.textContent = summary.slice(0,220) + (summary.length>220 ? "…" : "");
+      const meta = document.createElement("div");
+      meta.className = "news-meta";
+      const source = document.createElement("span");
+      source.textContent = item.author || item.source || "Google News";
+      const date = document.createElement("span");
+      date.textContent = safeNewsDate(item.pubDate);
+      meta.append(source,date);
+      const link = document.createElement("a");
+      link.href = item.link || "#";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Read full story ↗";
+      card.append(title,desc,meta,link);
+      $("newsGrid").appendChild(card);
+    });
+  }catch(error){
+    $("newsStatus").textContent = "Could not load headlines: " + error.message;
+    $("newsGrid").innerHTML = '<div class="news-empty">News could not be reached. Check your internet connection and press Refresh.<br><br>Live News uses an external RSS conversion service, which may sometimes be unavailable.</div>';
+  }
+}
+$("liveNewsBtn").onclick=openNews;
+$("closeNews").onclick=closeNews;
+$("refreshNews").onclick=()=>loadNews(activeNewsTopic);
+$("newsTabs").addEventListener("click",e=>{
+  const tab=e.target.closest(".news-tab");
+  if(tab) loadNews(tab.dataset.topic);
+});
+
+renderHistory();document.querySelector(".model-pill").textContent="✦ "+model;updateAutoSpeakButton();if(yuvaDisabled)showYuvaDisabled();
+if(!apiKey)setTimeout(openSettings,450);
+</script>
+</body>
+</html>
